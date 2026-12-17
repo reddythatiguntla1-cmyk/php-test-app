@@ -1,11 +1,24 @@
 <?php
 header("Content-Type: application/json");
 
-$host = getenv("DB_HOST") ?: "localhost";
-$port = getenv("DB_PORT") ?: "5433";
-$dbname = getenv("DB_NAME") ?: "bookstore";
-$user = getenv("DB_USER") ?: "postgres";
-$password = getenv('PGPASSWORD');
+$requiredEnv = ["DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "PGPASSWORD"];
+$missingEnv = array_values(array_filter(
+    $requiredEnv,
+    fn($name) => getenv($name) === false || getenv($name) === ""
+));
+
+if ($missingEnv) {
+    error_log("books.php: missing environment variables: " . implode(", ", $missingEnv));
+    http_response_code(500);
+    echo json_encode(["error" => "Missing required environment variables: " . implode(", ", $missingEnv)]);
+    exit;
+}
+
+$host = getenv("DB_HOST");
+$port = getenv("DB_PORT");
+$dbname = getenv("DB_NAME");
+$user = getenv("DB_USER");
+$password = getenv("PGPASSWORD");
 
 $sampleBooks = [
     ["The Alchemist", "Paulo Coelho", "299.00"],
