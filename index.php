@@ -1,4 +1,3 @@
-﻿<?php
-header("Location: /frontend/");
+<?php
+header('Location: /frontend/');
 exit;
-?>
